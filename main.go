@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"go-httpmock/internal/mock"
 )
@@ -28,7 +29,12 @@ func run() error {
 		fmt.Printf("  %s %s → %d\n", r.Method, r.Path, r.Status)
 	}
 
-	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", cfg.Port), cfg.Handler()))
+	srv := &http.Server{
+		Addr:              fmt.Sprintf(":%d", cfg.Port),
+		Handler:           cfg.Handler(),
+		ReadHeaderTimeout: 10 * time.Second,
+	}
+	log.Fatal(srv.ListenAndServe())
 	return nil
 }
 
